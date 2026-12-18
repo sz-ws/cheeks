@@ -92,11 +92,11 @@ If you turn a tucked app back on in System Settings while tidying is on, its ico
 
 **One file**, the first time you tidy: macOS asks you to select `group.com.apple.controlcenter.plist`, described above. Access covers that file and nothing around it. Without it, the shelf works and tidying stays off.
 
-Cheeks does not ask for Screen Recording. It has no network code and no analytics. Its log holds counts and states, not the names of your apps.
+Cheeks does not ask for Screen Recording. It has no analytics. A downloaded release asks GitHub once a day whether a newer version exists, which you can turn off in Settings; that is its only use of the network. A build from source never connects. Its log holds counts and states, not the names of your apps.
 
 ## Build from source
 
-You need macOS 27, Xcode 27 and Swift 6.4. There are no packages to fetch.
+You need macOS 27, Xcode 27 and Swift 6.4. One package is fetched: [Sparkle](https://sparkle-project.org), the updater.
 
 ```sh
 git clone https://github.com/sz-ws/cheeks && cd cheeks
@@ -152,6 +152,7 @@ The tests run on fake menu bars and throwaway settings. One suite, off by defaul
 | `Sources/CheeksSettings/` | The Settings and welcome windows |
 | `Sources/CheeksMark/` | The hamster, as one path used everywhere |
 | `scripts/build-app.sh` | Builds and signs `build/Cheeks.app` |
+| `scripts/release.sh` | Makes a release: Developer ID signature, notarization, and the signed update feed. Uploads nothing |
 | `scripts/make-icon.sh` | Builds the app icon from the hamster and `Resources/icon-background.png` |
 
 Two commands help when something looks wrong:
@@ -162,6 +163,8 @@ build/Cheeks.app/Contents/MacOS/Cheeks --self-check shelf.png --tidy
 ```
 
 `--dump` prints the icons and switches Cheeks can read, including the names of your apps. `--self-check` opens the shelf, saves it as a PNG and closes it; with `--tidy` it also tidies your real menu bar and puts it back. Quit Cheeks before running it.
+
+The update window can be looked at without an update: `--update-preview <folder>` saves every state of it as a PNG, in both appearances.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change.
 

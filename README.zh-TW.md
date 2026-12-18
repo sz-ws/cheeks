@@ -92,11 +92,11 @@
 
 **一個檔案**：首次整理時，macOS 會請你選取上述的 `group.com.apple.controlcenter.plist`。權限僅限這個檔案。未授權時展開區照常使用，整理維持關閉。
 
-Cheeks 不要求螢幕錄製權限，沒有網路功能，不收集資料。紀錄檔只寫數量與狀態，不寫 App 名稱。
+Cheeks 不要求螢幕錄製權限，不收集資料。下載的發行版每天向 GitHub 查詢一次新版本，可在設定中關閉，此外不連網。自行建置的版本完全不連網。紀錄檔只寫數量與狀態，不寫 App 名稱。
 
 ## 從原始碼建置
 
-需要 macOS 27、Xcode 27 與 Swift 6.4，沒有需要下載的套件。
+需要 macOS 27、Xcode 27 與 Swift 6.4，建置時下載一個套件：負責更新的 [Sparkle](https://sparkle-project.org)。
 
 ```sh
 git clone https://github.com/sz-ws/cheeks && cd cheeks
@@ -152,6 +152,7 @@ NO_COLOR=1 swift test
 | `Sources/CheeksSettings/` | 設定與歡迎視窗 |
 | `Sources/CheeksMark/` | 倉鼠，各處共用同一條路徑 |
 | `scripts/build-app.sh` | 建置並簽署 `build/Cheeks.app` |
+| `scripts/release.sh` | 製作發行版：Developer ID 簽署、公證、簽署更新清單。不上傳任何檔案 |
 | `scripts/make-icon.sh` | 以倉鼠與 `Resources/icon-background.png` 產生 App 圖示 |
 
 除錯用的兩個指令：
@@ -162,6 +163,8 @@ build/Cheeks.app/Contents/MacOS/Cheeks --self-check shelf.png --tidy
 ```
 
 `--dump` 印出 Cheeks 讀到的圖示與開關，內含 App 名稱。`--self-check` 開啟展開區、存成 PNG 後關閉；加上 `--tidy` 時會實際整理選單列再還原。執行前先結束 Cheeks。
+
+更新視窗不必等到真有更新才看得到：`--update-preview <檔案夾>` 將每個狀態存成 PNG，淺色與深色各一份。
 
 提交修改前請先閱讀 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

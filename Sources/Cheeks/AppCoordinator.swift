@@ -20,6 +20,8 @@ final class AppCoordinator {
     let monitor = BarMonitor()
     let reader = BarReader()
     let opener = BarOpener()
+    /// Nil where there is nothing to update from: a development build, or the self-check.
+    let updates: Updates?
 
     lazy var settings = SettingsWindowController(preferences: preferences, actions: settingsActions)
     var welcome: WelcomeWindowController?
@@ -41,8 +43,9 @@ final class AppCoordinator {
     var barSeenByTidy: BarSnapshot?
     private var tasks: [Task<Void, Never>] = []
 
-    init(preferences: Preferences) {
+    init(preferences: Preferences, updates: Updates? = nil) {
         self.preferences = preferences
+        self.updates = updates
         shelfModel = ShelfModel(preferences: preferences)
         shelf = ShelfPanelController(model: shelfModel)
         switches = MenuBarSwitches(file: switchFile)

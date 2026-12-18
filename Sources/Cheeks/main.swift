@@ -1,11 +1,23 @@
 // Cheeks: the menu bar, with room to breathe. Debug commands are handled before the app proper starts.
 import AppKit
+import CheeksSettings
 
 let arguments = LaunchArguments(CommandLine.arguments)
 
 if arguments.command == .dump {
     await DebugDump.run()
     exit(EXIT_SUCCESS)
+}
+
+if case .updatePreview(let folder) = arguments.command {
+    _ = NSApplication.shared
+    do {
+        try UpdatePreview.save(to: folder).forEach { print("saved \($0.path)") }
+        exit(EXIT_SUCCESS)
+    } catch {
+        print("Could not save the pictures: \(error.localizedDescription)")
+        exit(EXIT_FAILURE)
+    }
 }
 
 guard let instanceLock = InstanceLock.acquire() else {

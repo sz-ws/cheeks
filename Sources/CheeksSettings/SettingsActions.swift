@@ -15,5 +15,21 @@ public struct SettingsActions {
     public var setHotKey: (HotKey?) -> Bool = { _ in true }
     /// Names for ids in Preferences.excludedIDs, so they can be brought back.
     public var nameForID: (String) -> String = { $0 }
+    /// Nil in a build that can't update itself. Settings then leaves the row out.
+    public var updates: UpdateActions?
     public init() {}
+}
+
+@MainActor
+public struct UpdateActions {
+    /// The version running now, as people read it: "0.1.0".
+    public let version: String
+    public let checksAutomatically: () -> Bool
+    public let setChecksAutomatically: (Bool) -> Void
+
+    public init(version: String, checksAutomatically: @escaping () -> Bool, setChecksAutomatically: @escaping (Bool) -> Void) {
+        self.version = version
+        self.checksAutomatically = checksAutomatically
+        self.setChecksAutomatically = setChecksAutomatically
+    }
 }

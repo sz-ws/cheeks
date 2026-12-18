@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var recorder: ShortcutRecorder
     @State private var permission: PermissionWatch
     @State private var login: LoginSwitch
+    @State private var checksForUpdates: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(preferences: Preferences, actions: SettingsActions, recorder: ShortcutRecorder? = nil, login: LoginSwitch? = nil) {
@@ -18,6 +19,7 @@ struct SettingsView: View {
         _recorder = State(initialValue: recorder ?? ShortcutRecorder(preferences: preferences, register: actions.setHotKey))
         _permission = State(initialValue: PermissionWatch(actions: actions))
         _login = State(initialValue: login ?? LoginSwitch(actions: actions))
+        _checksForUpdates = State(initialValue: actions.updates?.checksAutomatically() ?? false)
     }
 
     var body: some View {
@@ -30,6 +32,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: Space.related) {
                 shortcutRow
                 loginRow
+                if let updates = actions.updates { updateRow(updates) }
             }
             if !preferences.excludedIDs.isEmpty { hiddenIcons.transition(.opacity) }
         }
@@ -119,6 +122,18 @@ struct SettingsView: View {
             Toggle(tr("登入時開啟", "Open at login"), isOn: Binding { login.isOn } set: { login.set($0) }).settingSwitch()
         }
         .animation(.settle(unless: reduceMotion), value: login.problem)
+    }
+
+    private func updateRow(_ updates: UpdateActions) -> some View {
+        SettingRow(
+            title: tr("自動檢查更新", "Check for updates automatically"),
+            note: .plain(tr("目前版本 \(updates.version)", "Version \(updates.version)"))
+        ) {
+            Toggle(tr("自動檢查更新", "Check for updates automatically"), isOn: Binding { checksForUpdates } set: {
+                checksForUpdates = $0
+                updates.setChecksAutomatically($0)
+            }).settingSwitch()
+        }
     }
 
     private var hiddenIcons: some View {

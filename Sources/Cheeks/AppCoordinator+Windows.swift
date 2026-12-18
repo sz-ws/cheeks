@@ -14,6 +14,13 @@ extension AppCoordinator {
         // Only registers. The settings window also passes nil while recording, which must not be remembered.
         actions.setHotKey = { [weak self] in self?.hotKey.register($0) ?? false }
         actions.nameForID = { [weak self] id in self?.name(for: id) ?? id }
+        if let updates {
+            actions.updates = UpdateActions(
+                version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+                checksAutomatically: { updates.checksAutomatically },
+                setChecksAutomatically: { updates.checksAutomatically = $0 }
+            )
+        }
         return actions
     }
 
@@ -50,6 +57,10 @@ extension AppCoordinator {
         let tidyItem = ActionItem(tr("整理選單列", "Tidy Menu Bar")) { [weak self] in self?.toggleTidy() }
         tidyItem.state = preferences.isTidy ? .on : .off
         menu.addItem(tidyItem)
+        if let updates {
+            menu.addItem(.separator())
+            menu.addItem(ActionItem(tr("檢查更新…", "Check for Updates…")) { updates.check() })
+        }
         menu.addItem(.separator())
         menu.addItem(ActionItem(tr("結束 Cheeks", "Quit Cheeks"), key: "q") { NSApp.terminate(nil) })
         let anchor = statusItem.anchor ?? CGRect(origin: NSEvent.mouseLocation, size: .zero)

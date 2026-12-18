@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             coordinator.start()
             SelfCheck.run(coordinator, png: png, tidy: tidy)
         } else {
-            let coordinator = AppCoordinator(preferences: .init())
+            let coordinator = AppCoordinator(preferences: .init(), updates: Updates(rehearsal: arguments.updateRehearsal))
             self.coordinator = coordinator
             coordinator.start()
         }

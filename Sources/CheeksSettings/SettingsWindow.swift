@@ -63,6 +63,33 @@ public final class WelcomeWindowController {
     }
 }
 
+/// The update, from "is there one" to the restart. One window whose content follows the model.
+@MainActor
+public final class UpdateWindowController {
+    private let model: UpdateModel
+    private var window: PlainWindow?
+
+    public init(model: UpdateModel) { self.model = model }
+
+    public func show(activating: Bool) {
+        let window = window ?? PlainWindow(
+            title: tr("Cheeks 更新", "Cheeks Update"),
+            autosaveName: "CheeksUpdate",
+            content: UpdateView(model: model)
+        ) { [weak self] in
+            self?.window = nil
+            self?.model.windowDidClose()
+        }
+        self.window = window
+        window.present(activating: activating)
+    }
+
+    public func close() { window?.close() }
+
+    /// The window as it looks now, as a PNG. Nil while it is closed.
+    public func picture() -> Data? { window?.picture() }
+}
+
 /// A window without a visible title bar, for an app without a Dock icon or a main menu.
 /// With no menu to carry them, ⌘W and Esc have to be handled here.
 final class PlainWindow: NSWindow, NSWindowDelegate {
@@ -91,11 +118,20 @@ final class PlainWindow: NSWindow, NSWindowDelegate {
         setFrameAutosaveName(autosaveName)
     }
 
-    func present() {
+    /// `activating: false` is for news nobody asked for: in view, without taking the keyboard from what is being typed.
+    func present(activating: Bool = true) {
+        guard activating else { return orderFrontRegardless() }
         // Not the newer activate(): macOS 27.3 refuses it for an app without a Dock icon,
         // and the window would open behind the others without the keyboard.
         NSApp.activate(ignoringOtherApps: true)
         makeKeyAndOrderFront(nil)
+    }
+
+    /// Drawn by the window itself, so it needs no permission to record the screen.
+    func picture() -> Data? {
+        guard let frame = contentView?.superview, let bitmap = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return nil }
+        frame.cacheDisplay(in: frame.bounds, to: bitmap)
+        return bitmap.representation(using: .png, properties: [:])
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

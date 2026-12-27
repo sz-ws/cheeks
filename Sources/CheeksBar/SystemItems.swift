@@ -55,6 +55,7 @@ enum SystemItems {
         "com.apple.Passwords.MenuBarExtra": SystemItem(name: tr("密碼", "Passwords"), symbol: "key.fill"),
         "com.apple.Spotlight": SystemItem(name: "Spotlight", symbol: "magnifyingglass"),
         "com.apple.Siri": SystemItem(name: "Siri", symbol: "siri"),
+        "com.apple.accessibility.AXVisualSupportAgent": SystemItem(name: tr("覆蓋系統與App防護", "System & App Protection Override"), symbol: "accessibility"),
         "com.apple.scriptmenu": SystemItem(name: tr("工序指令", "Scripts"), symbol: "applescript"),
     ]
 }

@@ -16,6 +16,9 @@ final class AppCoordinator {
     let switchFile = SwitchFile()
     let switches: MenuBarSwitches
     let tidy: TidyController
+    let accessibilityFile = SwitchFile(.accessibility)
+    let nuisances: NuisanceHider
+    let nuisanceModel = NuisanceModel()
     let hotKey = GlobalHotKey()
     let monitor = BarMonitor()
     let reader = BarReader()
@@ -34,6 +37,7 @@ final class AppCoordinator {
     var waitingNotice: String?
     /// Set on the first real read, so nothing waits on a permission that may never come.
     private var tidyFollower: Task<Void, Never>?
+    var nuisanceFollower: Task<Void, Never>?
     var isTidyStarted = false
     /// Tidying as the last session did, which nobody asked for just now.
     var isRestoringTidy = false
@@ -50,16 +54,19 @@ final class AppCoordinator {
         shelf = ShelfPanelController(model: shelfModel)
         switches = MenuBarSwitches(file: switchFile)
         tidy = TidyController(switches: switches)
+        nuisances = NuisanceHider(menuBar: switchFile, accessibility: accessibilityFile)
     }
 
     func start() {
         wireShelf()
         wireTidy()
         putBackLeftovers()
+        startNuisances()
         statusItem.onClick = { [weak self] in self?.handle($0) }
         hotKey.onPress = { [weak self] in self?.toggleShelf() }
         if !hotKey.register(preferences.hotKey) { Log.app.notice("The saved shortcut is taken") }
         monitor.onChange = { [weak self] in self?.barMayHaveChanged() }
+        monitor.onReturn = { [weak self] in self?.nuisances.userReturned() }
         monitor.onHeartbeat = { [weak self] in self?.beat($0) }
         monitor.start()
         listenForSecondLaunch()
@@ -73,9 +80,11 @@ final class AppCoordinator {
     func stop() {
         tasks.forEach { $0.cancel() }
         tidyFollower?.cancel()
+        nuisanceFollower?.cancel()
         monitor.stop()
         hotKey.unregister()
         tidy.reset()
+        if !nuisances.reset().isEmpty { Log.nuisances.error("Something is still hidden") }
     }
 
     // MARK: - Reading
@@ -115,7 +124,7 @@ final class AppCoordinator {
 
     private func barMayHaveChanged() {
         Task {
-            await refresh()
+            updateNuisances(after: await refresh())
             if isTidyStarted { tidy.barDidChange() }
         }
     }
@@ -123,12 +132,14 @@ final class AppCoordinator {
     private func beat(_ heartbeat: Heartbeat) {
         switch heartbeat {
         case .permission:
+            updateNuisances()
             guard AccessibilityPermission.isGranted else { return }
             Task { await refresh() }
-        case .tidy:
+        case .upkeep:
             Task {
                 let bar = await refresh()
-                if isTidyStarted, bar != barSeenByTidy { tidy.barDidChange() }
+                updateNuisances(after: bar)
+                if isTidyStarted, AccessibilityPermission.isGranted, bar != barSeenByTidy { tidy.barDidChange() }
             }
         }
     }
@@ -138,7 +149,8 @@ final class AppCoordinator {
             isPermitted: AccessibilityPermission.isGranted,
             // The welcome window watches for the permission itself and reports when it's done.
             isAskingForPermission: shelf.isOpen,
-            isTidy: preferences.isTidy
+            isTidy: preferences.isTidy,
+            hidesNuisances: !preferences.hiddenNuisances.isEmpty
         ))
     }
 

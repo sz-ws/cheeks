@@ -24,6 +24,10 @@ public final class Preferences {
     public var hotKey: HotKey? { didSet { store.set(try? JSONEncoder().encode(hotKey), forKey: "hotKey") } }
     /// The icons that stay in the menu bar when it is tidy, left to right.
     public var barIDs: [String] { didSet { if barIDs != oldValue { store.set(barIDs, forKey: "barIDs") } } }
+    /// What macOS puts in the menu bar that the user wants gone.
+    public var hiddenNuisances: Set<Nuisance> { didSet { store.set(hiddenNuisances.map(\.rawValue).sorted(), forKey: "hiddenNuisances") } }
+    /// The only apps it is hidden for. An app that isn't here is always announced.
+    public var trustedOverrideIDs: [String] { didSet { store.set(trustedOverrideIDs, forKey: "trustedOverrideIDs") } }
     public var hasFinishedWelcome: Bool { didSet { store.set(hasFinishedWelcome, forKey: "hasFinishedWelcome") } }
 
     @ObservationIgnored private let store: UserDefaults
@@ -35,6 +39,8 @@ public final class Preferences {
         excludedIDs = store.stringArray(forKey: "excludedIDs") ?? []
         order = store.stringArray(forKey: "order") ?? []
         barIDs = store.stringArray(forKey: "barIDs") ?? []
+        hiddenNuisances = Set((store.stringArray(forKey: "hiddenNuisances") ?? []).compactMap(Nuisance.init))
+        trustedOverrideIDs = store.stringArray(forKey: "trustedOverrideIDs") ?? []
         hasFinishedWelcome = store.bool(forKey: "hasFinishedWelcome")
         if let data = store.data(forKey: "hotKey") {
             // "null" is a removed shortcut; anything unreadable is treated as never set.

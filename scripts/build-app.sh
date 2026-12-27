@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-readonly version="${VERSION:-0.1.0}"
+readonly version="${VERSION:-0.2.0}"
 readonly bundle_id="${BUNDLE_ID:-com.kuosuko.Cheeks}"
 [[ "${RELEASE:-}" == 1 ]] && readonly release=1 || readonly release=""
 # Where a release looks for the next one, and the public half of the key its updates are signed with.

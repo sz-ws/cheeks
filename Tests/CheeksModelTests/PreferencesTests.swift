@@ -27,6 +27,8 @@ struct PreferencesTests {
             before.pinnedIDs = ["a", "b"]
             before.excludedIDs = ["c"]
             before.order = ["b", "a"]
+            before.hiddenNuisances = [.overrideIcon]
+            before.trustedOverrideIDs = ["a"]
             before.hotKey = HotKey(keyCode: 49, modifiers: 0x1000)
             let after = Preferences(store: store)
             #expect(after.isTidy)
@@ -34,6 +36,8 @@ struct PreferencesTests {
             #expect(after.pinnedIDs == ["a", "b"])
             #expect(after.excludedIDs == ["c"])
             #expect(after.order == ["b", "a"])
+            #expect(after.hiddenNuisances == [.overrideIcon])
+            #expect(after.trustedOverrideIDs == ["a"])
             #expect(after.hotKey == HotKey(keyCode: 49, modifiers: 0x1000))
         }
     }

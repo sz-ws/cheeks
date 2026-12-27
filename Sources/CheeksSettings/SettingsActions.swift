@@ -17,7 +17,24 @@ public struct SettingsActions {
     public var nameForID: (String) -> String = { $0 }
     /// Nil in a build that can't update itself. Settings then leaves the row out.
     public var updates: UpdateActions?
+    /// Nil where macOS has nothing of the kind to hide.
+    public var nuisances: NuisanceActions?
     public init() {}
+}
+
+@MainActor
+public struct NuisanceActions {
+    public let model: NuisanceModel
+    /// May ask the user for a file first, and leave the switch off when they decline.
+    public let setHidden: (Nuisance, Bool) -> Void
+    /// Looks again at who is using the permission.
+    public let refresh: () -> Void
+
+    public init(model: NuisanceModel, setHidden: @escaping (Nuisance, Bool) -> Void, refresh: @escaping () -> Void) {
+        self.model = model
+        self.setHidden = setHidden
+        self.refresh = refresh
+    }
 }
 
 @MainActor

@@ -49,7 +49,9 @@ struct HeartbeatTests {
 
     @Test func beatsOnlyForAReason() {
         #expect(Heartbeat.needed(isPermitted: false, isAskingForPermission: true, isTidy: true) == .permission)
-        #expect(Heartbeat.needed(isPermitted: true, isAskingForPermission: false, isTidy: true) == .tidy)
+        #expect(Heartbeat.needed(isPermitted: true, isAskingForPermission: false, isTidy: true) == .upkeep)
+        #expect(Heartbeat.needed(isPermitted: true, isAskingForPermission: false, isTidy: false, hidesNuisances: true) == .upkeep)
+        #expect(Heartbeat.needed(isPermitted: false, isAskingForPermission: false, isTidy: true, hidesNuisances: true) == .upkeep)
     }
 }
 

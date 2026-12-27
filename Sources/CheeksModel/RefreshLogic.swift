@@ -24,20 +24,29 @@ public struct ReadLedger: Sendable {
 public enum Heartbeat: Hashable, Sendable {
     /// macOS sends no event when Accessibility is granted, so someone has to ask.
     case permission
-    /// Apps can add or drop an icon without launching or quitting.
-    case tidy
+    /// Apps can add or drop an icon, or start using a permission, without launching or quitting.
+    case upkeep
 
-    public static func needed(isPermitted: Bool, isAskingForPermission: Bool, isTidy: Bool) -> Heartbeat? {
-        guard isPermitted else { return isAskingForPermission ? .permission : nil }
-        return isTidy ? .tidy : nil
+    public static func needed(isPermitted: Bool, isAskingForPermission: Bool, isTidy: Bool, hidesNuisances: Bool = false) -> Heartbeat? {
+        if !isPermitted, isAskingForPermission { return .permission }
+        // Hiding needs no Accessibility, but has to notice a stranger all the same.
+        return hidesNuisances || (isPermitted && isTidy) ? .upkeep : nil
     }
 
     public var interval: Duration {
         switch self {
         case .permission: .seconds(1)
-        case .tidy: .seconds(10)
+        case .upkeep: .seconds(10)
         }
     }
+}
+
+/// Why nobody can be looking at the menu bar. While there is a reason, nothing is worth checking.
+public struct Away: OptionSet, Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let locked = Away(rawValue: 1)
+    public static let displaysOff = Away(rawValue: 2)
 }
 
 /// At login icons keep arriving for a while. The bar is stable once two reads in a row match.

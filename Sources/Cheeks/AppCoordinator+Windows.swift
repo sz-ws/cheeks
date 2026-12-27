@@ -14,6 +14,7 @@ extension AppCoordinator {
         // Only registers. The settings window also passes nil while recording, which must not be remembered.
         actions.setHotKey = { [weak self] in self?.hotKey.register($0) ?? false }
         actions.nameForID = { [weak self] id in self?.name(for: id) ?? id }
+        if !nuisances.available.isEmpty { actions.nuisances = nuisanceActions }
         if let updates {
             actions.updates = UpdateActions(
                 version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
@@ -41,7 +42,7 @@ extension AppCoordinator {
         }
     }
 
-    private func name(for id: String) -> String {
+    func name(for id: String) -> String {
         if let name = names[id] { return name }
         // "bundle.id#detail" or "bundle.id@2" for apps with several icons.
         let bundleID = id.split(whereSeparator: { "#@".contains($0) }).first.map(String.init) ?? id

@@ -75,4 +75,12 @@ struct SwitchListTests {
             == PropertyListSerialization.propertyList(from: expected, format: nil) as? NSArray)
         #expect(list.linking(["a", "c"]) == nil)
     }
+
+    @Test func addsASwitchOnlyWhereThereIsNone() throws {
+        let list = try #require(SwitchList(data))
+        let longer = try #require(list.adding("new"))
+        #expect(longer.apps.map(\.id) == ["a", "b", "c", "new"])
+        #expect(longer.app(drawing: "new")?.isOn == true)
+        #expect(longer.adding("new") == nil)
+    }
 }

@@ -86,11 +86,20 @@ System Settings › Menu Bar has a switch for each app's icon. To tuck an icon a
 
 If you turn a tucked app back on in System Settings while tidying is on, its icon stays in the menu bar.
 
+## Hiding the protection override indicators
+
+Since macOS 27.3, an app that uses System & App Protection Override is announced by a Live Activity, and by a menu bar icon once that is gone. Settings has a separate switch for each. Both are off by default and work only for the apps you select.
+
+- **The Live Activity.** The same as the “Live Activity” switch each app has in System Settings › Privacy & Security › System & App Protection Override. Cheeks writes the same list: `APIUsageLiveActivityHiddenClients` in `com.apple.universalaccess`.
+- **The icon.** macOS offers no way to turn it off. Cheeks uses the `trackedApplications` list described above, and adds an entry for `com.apple.accessibility.AXVisualSupportAgent`, which draws the icon, if there is none. That entry stays. The icon stands for all apps at once, so it remains while any app in use isn't selected.
+
+These indicators tell you which apps can control your Mac. Select only apps you recognise. Turning a switch off or quitting Cheeks puts things back. What you turn back on in System Settings, Cheeks leaves on.
+
 ## Permissions
 
 **Accessibility**, to read which icons are in the menu bar, press them for you, and drag them into a new order. macOS 27.3 lists it under System Settings › Privacy & Security › System & App Protection Override; before that it was called Accessibility. macOS warns that this lets Cheeks control your Mac. The permission really is that broad. Cheeks uses it for the menu bar only.
 
-**One file**, the first time you tidy: macOS asks you to select `group.com.apple.controlcenter.plist`, described above. Access covers that file and nothing around it. Without it, the shelf works and tidying stays off.
+**Files.** The first time you tidy, macOS asks you to select `group.com.apple.controlcenter.plist`, described above. Access covers that file and nothing around it. Without it, the shelf works and tidying stays off. Hiding the protection override indicators also needs `~/Library/Preferences/com.apple.universalaccess.plist`, to see which apps are using the permission.
 
 Cheeks does not ask for Screen Recording. It has no analytics. A downloaded release asks GitHub once a day whether a newer version exists, which you can turn off in Settings; that is its only use of the network. A build from source never connects. Its log holds counts and states, not the names of your apps.
 

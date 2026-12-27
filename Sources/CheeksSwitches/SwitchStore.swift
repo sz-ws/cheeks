@@ -12,8 +12,7 @@ protocol SwitchStore: AnyObject {
 @MainActor
 final class ControlCenterStore: SwitchStore {
     private static let key = "trackedApplications" as CFString
-    /// A domain given as a path, without the extension.
-    private static let domain = SwitchFile.url.deletingPathExtension().path as CFString
+    private static let domain = SwitchFile.Place.menuBar.domain
 
     func read() -> Data? {
         CFPreferencesAppSynchronize(Self.domain)
@@ -21,7 +20,11 @@ final class ControlCenterStore: SwitchStore {
     }
 
     func write(_ data: Data) -> Bool {
+        let before = CFPreferencesCopyAppValue(Self.key, Self.domain)
         CFPreferencesSetAppValue(Self.key, data as CFData, Self.domain)
-        return CFPreferencesAppSynchronize(Self.domain)
+        if CFPreferencesAppSynchronize(Self.domain) { return true }
+        // A refused value would linger in this process and look saved on the next read.
+        CFPreferencesSetAppValue(Self.key, before, Self.domain)
+        return false
     }
 }

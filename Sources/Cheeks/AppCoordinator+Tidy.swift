@@ -128,7 +128,7 @@ extension AppCoordinator {
         case .noAccess: askForSwitchFile(then: retry)
         case .unreadable:
             mention(tr("這個 macOS 版本的選單列設定無法使用，已停止整理", "Cheeks can’t use this macOS version’s menu bar settings, so tidying is off"))
-        case .notSaved:
+        case .notSaved, .ignored:
             mention(tr("macOS 未接受變更，已停止整理", "macOS didn’t accept the change, so tidying is off"))
         }
     }
@@ -139,17 +139,22 @@ extension AppCoordinator {
         shelf.close()
         Task {
             defer { isAskingForSwitchFile = false }
-            var message = tr(
-                "選取「\(SwitchFile.name)」。Cheeks 藉此切換「系統設定 › 選單列」的開關，收起圖示。權限僅限這個檔案。",
-                "Select “\(SwitchFile.name)”. Cheeks uses it to turn icons off and on, as System Settings › Menu Bar does. Access covers this one file.")
-            while true {
-                switch await switchFile.askUser(message: message, prompt: tr("允許", "Allow")) {
-                case .granted: return retry()
-                case .wrongFile:
-                    message = tr("檔案不符。請選取「\(SwitchFile.name)」。", "That’s a different file. Select “\(SwitchFile.name)”.")
-                case .cancelled:
-                    return mention(tr("尚未授權，選單列維持原狀", "Without access, the menu bar stays as it was"))
-                }
+            let isGranted = await askUser(for: switchFile, message: tr(
+                "選取「\(switchFile.place.name)」。Cheeks 藉此切換「系統設定 › 選單列」的開關，收起圖示。權限僅限這個檔案。",
+                "Select “\(switchFile.place.name)”. Cheeks uses it to turn icons off and on, as System Settings › Menu Bar does. Access covers this one file."))
+            if isGranted { retry() } else { mention(tr("尚未授權，選單列維持原狀", "Without access, the menu bar stays as it was")) }
+        }
+    }
+
+    /// Asks until the right file is picked. False when the user would rather not.
+    func askUser(for file: SwitchFile, message: String) async -> Bool {
+        let name = file.place.name
+        var message = message
+        while true {
+            switch await file.askUser(message: message, prompt: tr("允許", "Allow")) {
+            case .granted: return true
+            case .wrongFile: message = tr("檔案不符。請選取「\(name)」。", "That’s a different file. Select “\(name)”.")
+            case .cancelled: return false
             }
         }
     }

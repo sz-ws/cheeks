@@ -34,6 +34,7 @@ struct SettingsView: View {
                 loginRow
                 if let updates = actions.updates { updateRow(updates) }
             }
+            if let nuisances = actions.nuisances { NuisanceSection(preferences: preferences, actions: nuisances) }
             if !preferences.excludedIDs.isEmpty { hiddenIcons.transition(.opacity) }
         }
         .padding(.horizontal, Space.margin)

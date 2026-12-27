@@ -9,6 +9,8 @@ public enum SwitchFailure: Error, Equatable {
     /// macOS keeps the list in a form we don't know.
     case unreadable
     case notSaved
+    /// Saved, and macOS shows the icon all the same.
+    case ignored
 }
 
 /// The icon owners that stay in the bar although they were meant to be out.
@@ -71,7 +73,8 @@ public final class MenuBarSwitches: IconSwitching {
         var wanted: Set<String> = [], stillIn = StillIn()
         for owner in iconOwners {
             // macOS files a program started from a terminal under the terminal's switch. Ours must stay on.
-            guard let app = current.app(drawing: owner), app.iconOwners.isDisjoint(with: ownIDs), !sparedIDs.contains(app.id) else {
+            // The override icon has rules of its own; see OverrideIcon.
+            guard owner != OverrideIcon.owner, let app = current.app(drawing: owner), app.iconOwners.isDisjoint(with: ownIDs), !sparedIDs.contains(app.id) else {
                 stillIn.unswitchable.insert(owner)
                 continue
             }

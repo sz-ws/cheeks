@@ -42,6 +42,15 @@ struct SwitchList: Equatable {
         }
     }
 
+    /// The same list with a switch, turned on, for an app without a record. Nil when it has one, whatever is in it.
+    func adding(_ id: String) -> SwitchList? {
+        guard let entries = Self.entries(in: data),
+              !stride(from: 0, to: entries.count, by: 2).contains(where: { Self.ownerID(entries[$0]) == id }) else { return nil }
+        let location: [String: Any] = ["bundle": ["_0": id]]
+        let record: [String: Any] = ["isAllowed": true, "location": location, "menuItemLocations": [location]]
+        return (try? PropertyListSerialization.data(fromPropertyList: entries + [location, record], format: .binary, options: 0)).flatMap(SwitchList.init)
+    }
+
     /// `change` returns the new record, or nil to leave it.
     private func changing(_ change: (App, [String: Any]) -> [String: Any]?) -> SwitchList? {
         guard var entries = Self.entries(in: data) else { return nil }

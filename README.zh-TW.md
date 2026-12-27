@@ -86,11 +86,20 @@
 
 整理期間在系統設定重新開啟某個 App，該圖示會留在選單列。
 
+## 隱藏「覆蓋系統與App防護」提示
+
+macOS 27.3 起，App 使用這項權限時會出現即時動態，即時動態消失後則留下選單列圖示。設定中有兩個獨立的開關，預設關閉，只對勾選的 App 有效。
+
+- **即時動態**：等同「系統設定 › 隱私權與安全性 › 覆蓋系統與App防護」中各 App 的「即時動態」開關。Cheeks 寫入同一份清單：`com.apple.universalaccess` 的 `APIUsageLiveActivityHiddenClients`。
+- **圖示**：macOS 不提供關閉的方式。Cheeks 改用上述 `trackedApplications` 清單，必要時為繪製圖示的 `com.apple.accessibility.AXVisualSupportAgent` 補上一筆紀錄，補上的紀錄會保留。這個圖示代表所有 App，因此只要有一個使用中的 App 未勾選，圖示就會留下。
+
+這些提示用來告知哪些 App 能控制這部 Mac，只勾選認得的 App。關閉開關或結束 Cheeks 時恢復原狀。在系統設定重新開啟的項目，Cheeks 不會再隱藏。
+
 ## 權限
 
 **輔助使用**：讀取選單列上有哪些圖示、代為按下圖示、代為拖曳排序。macOS 27.3 的位置是「系統設定 › 隱私權與安全性 › 覆蓋系統與App防護」，先前稱為「輔助使用」。macOS 會警告 Cheeks 能控制這部 Mac，權限範圍確實這麼大，Cheeks 只用於選單列。
 
-**一個檔案**：首次整理時，macOS 會請你選取上述的 `group.com.apple.controlcenter.plist`。權限僅限這個檔案。未授權時展開區照常使用，整理維持關閉。
+**檔案**：首次整理時，macOS 會請你選取上述的 `group.com.apple.controlcenter.plist`。權限僅限這個檔案。未授權時展開區照常使用，整理維持關閉。隱藏防護提示時，另需選取 `~/Library/Preferences/com.apple.universalaccess.plist`，用來得知哪些 App 正在使用權限。
 
 Cheeks 不要求螢幕錄製權限，不收集資料。下載的發行版每天向 GitHub 查詢一次新版本，可在設定中關閉，此外不連網。自行建置的版本完全不連網。紀錄檔只寫數量與狀態，不寫 App 名稱。
 

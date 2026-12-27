@@ -25,7 +25,7 @@ When the menu bar is full, macOS hides the icons that don't fit behind the notch
 </div>
 
 > [!IMPORTANT]
-> Cheeks needs macOS 27. There is no signed download yet, so you [build it yourself](#build-from-source) with Xcode 27.
+> Cheeks needs macOS 27. [Download the latest release](https://github.com/sz-ws/cheeks/releases/latest), open the zip and move Cheeks to Applications.
 
 ## What it does
 
@@ -45,9 +45,9 @@ When the menu bar is full, macOS hides the icons that don't fit behind the notch
 
 | | |
 |---|---|
-| **macOS** | 27 only. Developed and used on one Mac with macOS 27.3 and a notch |
+| **macOS** | 27 only. Developed and used on one Mac with macOS 27.4 and a notch |
 | **External displays** | Not tested. Cheeks reads the menu bar of the main display |
-| **Download** | None yet. Build from source |
+| **Download** | [Latest release](https://github.com/sz-ws/cheeks/releases/latest), signed and notarized. Apple silicon only |
 | **Languages** | English and Traditional Chinese, following the system |
 
 ## Using it
@@ -118,7 +118,7 @@ The script signs with the first Apple Development certificate in your keychain. 
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VERSION` | `0.1.0` | The version shown in Finder |
+| `VERSION` | `0.2.0` | The version shown in Finder |
 | `BUNDLE_ID` | `com.kuosuko.Cheeks` | The app's identity. macOS ties permissions and settings to it |
 
 ## Known limitations

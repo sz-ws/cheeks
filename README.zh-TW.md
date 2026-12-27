@@ -25,7 +25,7 @@
 </div>
 
 > [!IMPORTANT]
-> 僅支援 macOS 27。目前沒有已簽署的下載版本，需以 Xcode 27 [自行建置](#從原始碼建置)。
+> 僅支援 macOS 27。[下載最新版本](https://github.com/sz-ws/cheeks/releases/latest)，解壓縮後把 Cheeks 移到「應用程式」。
 
 ## 功能
 
@@ -45,9 +45,9 @@
 
 | | |
 |---|---|
-| **macOS** | 僅支援 27。在一台有瀏海、執行 macOS 27.3 的 Mac 上開發與使用 |
+| **macOS** | 僅支援 27。在一台有瀏海、執行 macOS 27.4 的 Mac 上開發與使用 |
 | **外接螢幕** | 未測試。Cheeks 讀取主要螢幕的選單列 |
-| **下載** | 尚無，需從原始碼建置 |
+| **下載** | [最新版本](https://github.com/sz-ws/cheeks/releases/latest)，已簽署並經 Apple 公證。僅支援 Apple 晶片 |
 | **語言** | 繁體中文與英文，跟隨系統語言 |
 
 ## 使用
@@ -118,7 +118,7 @@ git clone https://github.com/sz-ws/cheeks && cd cheeks
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
-| `VERSION` | `0.1.0` | Finder 顯示的版本 |
+| `VERSION` | `0.2.0` | Finder 顯示的版本 |
 | `BUNDLE_ID` | `com.kuosuko.Cheeks` | App 的識別碼，macOS 依此記錄權限與設定 |
 
 ## 已知限制
